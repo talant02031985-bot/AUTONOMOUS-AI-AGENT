@@ -54268,7 +54268,6 @@ val networkPaused =
             setOf(
                 "window_detection",
                 "app_task_removal",
-                "strict_terminal_verification",
                 "settings_intent_attestation",
                 "app_detail_permissions_navigation"
             )
