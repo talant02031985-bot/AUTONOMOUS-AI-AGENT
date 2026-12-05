@@ -1897,37 +1897,37 @@ class AyanaCapabilityRegistry(
         capability(
             capabilities,
             "development_agent_transaction",
-            implemented = false,
+            implemented = true,
             available = false,
             deviceConfirmed = false,
-            note = "analysis/source generation exists, but authenticated project workspace + build/test/rollback transaction executor is not yet implemented on Android"
+            note = "Bounded development transaction implemented; current authority and evidence require runtime reconciliation."
         )
 
         capability(
             capabilities,
             "github_repository_write",
-            implemented = false,
+            implemented = true,
             available = false,
             deviceConfirmed = false,
-            note = "AYANA Android can prepare source/patch text, but no authenticated GitHub repository-write executor is implemented"
+            note = "Fixed-repository GitHub executor implemented; current write authority requires runtime reconciliation."
         )
 
         capability(
             capabilities,
             "github_commit_push",
-            implemented = false,
+            implemented = true,
             available = false,
             deviceConfirmed = false,
-            note = "No current Android capability can create Git commits or push them to GitHub; source generation is not commit/push evidence"
+            note = "Verified commit executor implemented; fresh confirmation and runtime write authority required."
         )
 
         capability(
             capabilities,
             "android_apk_build",
-            implemented = false,
+            implemented = true,
             available = false,
             deviceConfirmed = false,
-            note = "The installed AYANA runtime does not run the Android Gradle/GitHub Actions APK build pipeline"
+            note = "Fixed GitHub Actions build executor implemented; current Actions authority and artifact evidence require runtime reconciliation."
         )
 
         capability(
@@ -2026,7 +2026,7 @@ class AyanaCapabilityRegistry(
             )
 
             append(
-                "github_repository_write=false; github_commit_push=false; android_apk_build=false; direct_apk_delivery=false; external_account_actions=false; development_agent_transaction=false; "
+                "github_repository_write=runtime_authority_required; github_commit_push=runtime_authority_required; android_apk_build=runtime_authority_required; direct_apk_delivery=false; external_account_actions=false; development_agent_transaction=runtime_authority_required; "
             )
 
             append(
