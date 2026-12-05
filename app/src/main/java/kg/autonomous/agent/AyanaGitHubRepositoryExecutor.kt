@@ -3518,7 +3518,7 @@ class AyanaGitHubRepositoryExecutor(
             .put("device_confirmed_write", prefs.getBoolean(KEY_DEVICE_CONFIRMED_WRITE, false))
             .put("last_commit_sha", prefs.getString(KEY_LAST_COMMIT_SHA, "").orEmpty())
             .put("actions_permission", prefs.getString(KEY_LAST_ACTIONS_PERMISSION, "unknown").orEmpty())
-            .put("actions_write_available", prefs.getString(KEY_LAST_ACTIONS_PERMISSION, "") == "write")
+            .put("actions_write_available", recentVerifiedActionsWriteAuthority() != null && hasUsableAccessToken())
             .put("actions_last_verified_at_ms", prefs.getLong(KEY_LAST_ACTIONS_VERIFIED_AT, 0L))
             .put("android_apk_build_implemented", true)
             .put("device_confirmed_build", prefs.getBoolean(KEY_DEVICE_CONFIRMED_BUILD, false))
