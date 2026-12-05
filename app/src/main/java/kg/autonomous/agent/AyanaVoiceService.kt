@@ -32650,7 +32650,7 @@ acceptanceAgentCoreContextProbe()
         val generalizedLiveAdaptiveOk =
             try {
                 AyanaAdaptiveExecutionLoop.selfTest() &&
-                    AyanaAdaptiveExecutionLoop.VERSION == "1.1" &&
+                    AyanaAdaptiveExecutionLoop.VERSION in setOf("1.1", "1.2") &&
                     isR10_5LiveAdaptiveAcceptanceCommand(
                         "проверь живую адаптивную автономность"
                     ) &&
@@ -34587,18 +34587,19 @@ if (sessionOk) {
             }
 
         val videoAudio = acceptanceCapability(snapshot, "video_audio_analysis")
-        val negativeTruthOk =
+        val videoAudioTruthOk =
             videoAudio != null &&
-                !videoAudio.optBoolean("implemented", true) &&
-                !videoAudio.optBoolean("available_now", true)
+                videoAudio.optBoolean("implemented", false) &&
+                videoAudio.optBoolean("available_now", false) &&
+                videoAudio.optBoolean("device_confirmed", false)
 
-        val ok = badPositive.isEmpty() && negativeTruthOk
+        val ok = badPositive.isEmpty() && videoAudioTruthOk
 
         return acceptanceProbeResult(
             status = if (ok) AyanaAcceptanceTestEngine.STATUS_PASS else AyanaAcceptanceTestEngine.STATUS_FAIL,
             message =
                 if (ok) {
-                    "Multimodal truth корректна: image/document/sample-frame video подтверждены; video audio честно недоступен."
+                    "Multimodal truth корректна: image/document/sample-frame video и video audio подтверждены реестром."
                 } else {
                     "Multimodal capability truth противоречива или неполна."
                 },
@@ -34607,7 +34608,7 @@ if (sessionOk) {
             evidence =
                 JSONObject()
                     .put("positive_not_confirmed", JSONArray(badPositive))
-                    .put("video_audio_negative_truth_ok", negativeTruthOk)
+                    .put("video_audio_truth_ok", videoAudioTruthOk)
         )
     }
 
@@ -36127,14 +36128,7 @@ val ok = targetVerified && restoreVerified
             AyanaAcceptanceTestEngine.ENGINE_VERSION
 
         val registryMatchesBaseLineage =
-            registryBuild.contains(
-                "12.21.0",
-                ignoreCase = true
-            ) &&
-                registryBuild.contains(
-                    "r7_9",
-                    ignoreCase = true
-                )
+            registryBuild == AyanaCapabilityRegistry.BUILD_LABEL
 
         val metadataComplete =
             registryBuild.isNotBlank() &&
@@ -36158,7 +36152,7 @@ val ok = targetVerified && restoreVerified
                 if (ok) {
                     "Release metadata согласованы: accepted=$AYANA_ACCEPTED_FEATURE_CHECKPOINT; current=$AYANA_CURRENT_FEATURE_RELEASE; Personal Search=$AYANA_PERSONAL_SEARCH_ENGINE_RELEASE."
                 } else {
-                    "Release metadata неполны или Capability Registry build-label не соответствует base v12.21.0 / R7.9: build=$registryBuild; app=$appVersion."
+                    "Release metadata неполны или Capability Registry build-label не соответствует объявленной версии: build=$registryBuild; app=$appVersion."
                 },
             evidenceScope = "live_release_metadata_plus_compiled_feature_lineage",
             verified = ok,
@@ -36174,7 +36168,7 @@ val ok = targetVerified && restoreVerified
                     .put("accepted_feature_checkpoint", AYANA_ACCEPTED_FEATURE_CHECKPOINT)
                     .put("current_feature_release", AYANA_CURRENT_FEATURE_RELEASE)
                     .put("release_lineage", AYANA_RELEASE_LINEAGE)
-                    .put("expected_registry_base_lineage", "v12.21.0_r7_9")
+                    .put("expected_registry_build", AyanaCapabilityRegistry.BUILD_LABEL)
         )
     }
 
