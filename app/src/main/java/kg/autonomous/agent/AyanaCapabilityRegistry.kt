@@ -1578,9 +1578,36 @@ class AyanaCapabilityRegistry(
             capabilities,
             "strict_terminal_verification",
             implemented = true,
-            available = accessibilityConnected,
+            available = true,
             deviceConfirmed = true,
-            note = "fail-closed terminal verification retained"
+            note = "local fail-closed terminal verification policy; individual operations require their own runtime evidence"
+        )
+
+        capability(
+            capabilities,
+            "whole_goal_routing_guard",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "local whole-goal routing guards; full routing acceptance pending"
+        )
+
+        capability(
+            capabilities,
+            "artifact_whole_goal_orchestration",
+            implemented = true,
+            available = false,
+            deviceConfirmed = false,
+            note = "artifact whole-goal delegation implemented; end-to-end runtime availability not yet verified"
+        )
+
+        capability(
+            capabilities,
+            "agent_core_timeout_recovery",
+            implemented = true,
+            available = false,
+            deviceConfirmed = false,
+            note = "bounded timeout retry and compact restart implemented; safe end-to-end recovery not yet verified"
         )
 
         capability(
