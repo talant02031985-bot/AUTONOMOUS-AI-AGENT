@@ -9708,7 +9708,9 @@ private fun extractGitHubClientIdConfiguration(
         val apkDeliveryOrInstall =
             (c.contains("apk") || c.contains("апк")) &&
                 (
-                    c.contains("дай мне apk") ||
+                    c.contains("дай мне готовый apk") ||
+                        c.contains("дай мне готовый апк") ||
+                        c.contains("дай мне apk") ||
                         c.contains("дай мне апк") ||
                         c.contains("передай apk") ||
                         c.contains("передай апк") ||
@@ -9873,6 +9875,8 @@ private fun extractGitHubClientIdConfiguration(
     ): Set<AggregateMetric> {
         val artifactGoal =
             requestsArtifactDeliverable(command)
+
+        if (artifactGoal) return emptySet()
 
         val c =
             command
