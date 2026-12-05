@@ -34574,6 +34574,7 @@ if (sessionOk) {
                 "video_upload_to_ayana",
                 "image_vision_analysis",
                 "video_analysis",
+                "video_audio_analysis",
                 "document_understanding"
             )
 
@@ -34586,19 +34587,13 @@ if (sessionOk) {
                     !item.optBoolean("device_confirmed", false)
             }
 
-        val videoAudio = acceptanceCapability(snapshot, "video_audio_analysis")
-        val negativeTruthOk =
-            videoAudio != null &&
-                !videoAudio.optBoolean("implemented", true) &&
-                !videoAudio.optBoolean("available_now", true)
-
-        val ok = badPositive.isEmpty() && negativeTruthOk
+        val ok = badPositive.isEmpty()
 
         return acceptanceProbeResult(
             status = if (ok) AyanaAcceptanceTestEngine.STATUS_PASS else AyanaAcceptanceTestEngine.STATUS_FAIL,
             message =
                 if (ok) {
-                    "Multimodal truth корректна: image/document/sample-frame video подтверждены; video audio честно недоступен."
+                    "Multimodal registry truth согласована: image/document/sample-frame video и video audio отмечены как подтверждённые в реестре."
                 } else {
                     "Multimodal capability truth противоречива или неполна."
                 },
@@ -34607,7 +34602,7 @@ if (sessionOk) {
             evidence =
                 JSONObject()
                     .put("positive_not_confirmed", JSONArray(badPositive))
-                    .put("video_audio_negative_truth_ok", negativeTruthOk)
+                    .put("video_audio_registry_confirmed", "video_audio_analysis" !in badPositive)
         )
     }
 
@@ -38974,7 +38969,7 @@ routed.forEach {
                 "github_commit_push" to "R10.27.1 commit executor реализован, но текущая authorization/write readiness не подтверждена",
                 "android_apk_build" to "R10.27.2 APK build executor реализован, но текущая Actions:write readiness ещё не подтверждена",
                 "external_mail_calendar_files" to "нет авторизованных внешних mail/calendar/files account executors; R9.3 local app integration не заменяет account API",
-                "video_audio_analysis" to "аудиодорожка видео не анализируется",
+                "video_audio_analysis" to "анализ аудиодорожки видео недоступен в текущих условиях",
                 "offline_llm" to "полноценный offline LLM отсутствует",
                 "controlled_proactivity" to "R9.9.2 добавляет только explicit opt-in low-battery notification watcher; широкая/general proactivity и silent device mutations по-прежнему не реализованы"
             )
