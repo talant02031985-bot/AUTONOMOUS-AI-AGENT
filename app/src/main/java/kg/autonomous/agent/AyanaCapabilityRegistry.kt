@@ -605,17 +605,7 @@ class AyanaCapabilityRegistry(
     }
 
     fun snapshot(): JSONObject {
-        val githubRuntime = try {
-            AyanaGitHubRepositoryExecutor(appContext).runtimeSnapshot()
-        } catch (_: Exception) {
-            JSONObject()
-        }
-        val githubWriteAvailable = githubRuntime.optBoolean("connected", false) &&
-            githubRuntime.optBoolean("token_present", false) &&
-            githubRuntime.optBoolean("repository_write_available", false)
-        val githubBuildAvailable = githubRuntime.optBoolean("actions_write_available", false)
-
-
+        // Runtime GitHub authority is reconciled by the service, not by UI registry reads.
         val appCount =
             try {
                 appResolver
@@ -1908,8 +1898,8 @@ class AyanaCapabilityRegistry(
             capabilities,
             "development_agent_transaction",
             implemented = true,
-            available = githubWriteAvailable && githubBuildAvailable,
-            deviceConfirmed = githubRuntime.optBoolean("development_transaction_device_confirmed", false),
+            available = false,
+            deviceConfirmed = false,
             note = "Bounded development transaction implemented; current authority and evidence require runtime reconciliation."
         )
 
@@ -1917,8 +1907,8 @@ class AyanaCapabilityRegistry(
             capabilities,
             "github_repository_write",
             implemented = true,
-            available = githubWriteAvailable,
-            deviceConfirmed = githubRuntime.optBoolean("device_confirmed_write", false),
+            available = false,
+            deviceConfirmed = false,
             note = "Fixed-repository GitHub executor implemented; current write authority requires runtime reconciliation."
         )
 
@@ -1926,8 +1916,8 @@ class AyanaCapabilityRegistry(
             capabilities,
             "github_commit_push",
             implemented = true,
-            available = githubWriteAvailable,
-            deviceConfirmed = githubRuntime.optBoolean("device_confirmed_write", false),
+            available = false,
+            deviceConfirmed = false,
             note = "Verified commit executor implemented; fresh confirmation and runtime write authority required."
         )
 
@@ -1935,8 +1925,8 @@ class AyanaCapabilityRegistry(
             capabilities,
             "android_apk_build",
             implemented = true,
-            available = githubBuildAvailable,
-            deviceConfirmed = githubRuntime.optBoolean("device_confirmed_build", false),
+            available = false,
+            deviceConfirmed = false,
             note = "Fixed GitHub Actions build executor implemented; current Actions authority and artifact evidence require runtime reconciliation."
         )
 
