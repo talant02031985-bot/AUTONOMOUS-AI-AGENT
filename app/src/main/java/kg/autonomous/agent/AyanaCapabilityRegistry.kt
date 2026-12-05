@@ -1603,6 +1603,33 @@ class AyanaCapabilityRegistry(
 
         capability(
             capabilities,
+            "whole_goal_routing_guard",
+            implemented = true,
+            available = false,
+            deviceConfirmed = false,
+            note = "Whole-goal routing guard exists; functional acceptance failed; availability withheld pending routing regression."
+        )
+
+        capability(
+            capabilities,
+            "artifact_whole_goal_orchestration",
+            implemented = true,
+            available = false,
+            deviceConfirmed = false,
+            note = "Artifact whole-goal delegation exists; metric routing conflict unresolved; availability withheld pending functional acceptance."
+        )
+
+        capability(
+            capabilities,
+            "agent_core_timeout_recovery",
+            implemented = true,
+            available = false,
+            deviceConfirmed = false,
+            note = "Bounded timeout recovery exists; side-effect reconciliation safety not yet confirmed; availability withheld pending recovery audit."
+        )
+
+        capability(
+            capabilities,
             "strict_terminal_verification",
             implemented = true,
             available = accessibilityConnected,
