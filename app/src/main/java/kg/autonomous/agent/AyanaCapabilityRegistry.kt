@@ -833,22 +833,49 @@ class AyanaCapabilityRegistry(
                 false
             }
 
-        val accessibilityConnected =
-            AgentAccessibilityService
-                .instance !=
-                null
+        val bridge = AyanaPerceptionBridgeClient(appContext)
+        val localPerception = bridge.isLocalPerceptionProcess()
+        val bridgeStatus = if (localPerception) null else try {
+            bridge.status()
+        } catch (_: Exception) {
+            null
+        }
 
-        val screenSnapshot =
-            try {
-                AgentAccessibilityService
-                    .instance
-                    ?.buildScreenSnapshot(
-                        maxNodes = 36,
-                        maxChars = 4200
-                    )
-            } catch (_: Exception) {
-                null
+        val accessibilityConnected = if (localPerception) {
+            AgentAccessibilityService.instance != null
+        } else {
+            bridgeStatus != null && listOf(
+                "success",
+                "perception_route_verified",
+                "provider_process_separated",
+                "bridge_version_match",
+                "provider_epoch_verified",
+                "accessibility_connected",
+                "route_contract_verified"
+            ).all { bridgeStatus.optBoolean(it, false) }
+        }
+
+        val screenSnapshot = if (!accessibilityConnected) null else try {
+            if (localPerception) {
+                AyanaScreenIntelligence(appContext).getScreenState()
+                    .takeIf { it.optBoolean("success", false) }
+            } else {
+                bridge.getScreenState().takeIf { screen ->
+                    listOf(
+                        "success",
+                        "perception_route_verified",
+                        "provider_process_separated",
+                        "bridge_version_match",
+                        "provider_epoch_verified"
+                    ).all { screen.optBoolean(it, false) } &&
+                        screen.optString("perception_process_epoch_id").isNotBlank() &&
+                        screen.optString("perception_process_epoch_id") ==
+                            bridgeStatus?.optString("perception_process_epoch_id")
+                }
             }
+        } catch (_: Exception) {
+            null
+        }
 
         val screenVisibleCount =
             screenSnapshot
@@ -862,7 +889,7 @@ class AyanaCapabilityRegistry(
             screenSnapshot
                 ?.optString(
                     "primary_content_state",
-                    "unknown"
+                    screenSnapshot.optString("content_status", "unknown")
                 )
                 .orEmpty()
                 .ifBlank {
