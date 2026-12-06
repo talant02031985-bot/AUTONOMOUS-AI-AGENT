@@ -1,3 +1,6 @@
+// AYANA Worker v11.11.7 — R10.28.9.8 READY EVIDENCE & CONTEXT GATES
+// Adds explicit follow-up/topic-boundary truth and blocks false SUCCESS when a
+// required get_device_state result omits network facts.
 // AYANA Worker v11.11.5 — R10.28.9.6 NEW-TZ ROUTING & FINITE UI REVIEW
 // AYANA Worker v11.11.6 — R10.28.9.5 OBJECTIVE-BOUND BUILD MILESTONE
 // AYANA Worker v11.11.3 — R10.28.9.3 TRANSPORT CONTRACT ALIGNMENT
