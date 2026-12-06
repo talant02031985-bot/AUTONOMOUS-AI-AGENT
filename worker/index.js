@@ -2358,6 +2358,35 @@ function getDeviceStateTool() {
   return DEVICE_TOOLS.find(tool => tool.name === "get_device_state");
 }
 
+function isConversationalFollowUp(message = "") {
+  const n = normalizeIntentText(message);
+  if (!n) return false;
+
+  return /^(?:а\s+)?(?:подробнее|еще|дальше|почему|как именно|что именно|когда|где|кто|и что|а что|объясни подробнее)(?:\s|$|[?.!,])/.test(n)
+    || /(?:^|\s)(?:это|этот|эта|эти|он|она|они|там|такой|такая|такие)(?:\s|$|[?.!,])/.test(n);
+}
+
+function hasIncompleteDeviceStateEvidence(toolResults = []) {
+  return toolResults.some(result => {
+    let output = result?.output;
+    if (typeof output === "string") {
+      try {
+        output = JSON.parse(output);
+      } catch {
+        return false;
+      }
+    }
+
+    if (!output || typeof output !== "object" || Array.isArray(output)) return false;
+    if (!output.screen || output.success !== true) return false;
+
+    return typeof output.network_connected !== "boolean"
+      || typeof output.network_validated !== "boolean"
+      || typeof output.network_transport !== "string"
+      || !output.network_transport.trim();
+  });
+}
+
 const AYANA_RESPONSE_COMPLETE_MARKER = "[[AYANA_COMPLETE]]";
 
 function hasResponseCompleteMarker(text = "") {
@@ -3645,6 +3674,13 @@ PROJECT WORKSPACE APK BUILD CONTRACT v1 — R10.28.7:
   const verifiedLocalEvidenceCompletionMode = Boolean(verifiedLocalEvidence);
   const verifiedFactsCompletionMode = verifiedDeviceFactsCompletionMode || verifiedLocalEvidenceCompletionMode;
   const freshProjectWorkspaceTurn = projectWorkspaceDevelopmentMode && toolResults.length === 0;
+  const conversationalFollowUpMode = Boolean(previousResponseId)
+    && toolResults.length === 0
+    && isConversationalFollowUp(message || "");
+  const freshTopicBoundaryMode = Boolean(previousResponseId)
+    && toolResults.length === 0
+    && Boolean(message)
+    && !conversationalFollowUpMode;
   const dropPreviousContext = genericAgentDefinitionMode
     || autonomousProjectDevelopmentMode
     || explicitExternalImprovementMode
@@ -3652,7 +3688,8 @@ PROJECT WORKSPACE APK BUILD CONTRACT v1 — R10.28.7:
     || freshProjectWorkspaceTurn
     || projectWorkspaceControlMode
     || projectWorkspaceReadOnlyMode
-    || projectWorkspaceStatelessContinuationMode;
+    || projectWorkspaceStatelessContinuationMode
+    || freshTopicBoundaryMode;
   const capabilityFollowUpMode = Boolean(previousResponseId)
     && !genericAgentDefinitionMode
     && String(message || "").length <= 160
@@ -4475,11 +4512,20 @@ type: "tool_calls",
   }
 
   const finalReply = completion.reply || "Готово.";
-  const terminalStatus = inferFinalTerminalStatus(
+  const incompleteRequiredDeviceFacts = hasIncompleteDeviceStateEvidence(toolResults);
+  const inferredTerminalStatus = inferFinalTerminalStatus(
     message || "",
     finalReply,
     { verifiedLocalEvidence: verifiedLocalEvidenceCompletionMode }
   );
+  const terminalStatus = incompleteRequiredDeviceFacts
+    ? "BLOCKED"
+    : inferredTerminalStatus;
+  const contextMode = conversationalFollowUpMode
+    ? "continued_follow_up"
+    : freshTopicBoundaryMode
+      ? "fresh_topic_boundary"
+      : "fresh";
 
   return Response.json({
     ok: true,
@@ -4487,6 +4533,8 @@ type: "tool_calls",
     response_id: completion.data?.id || data.id,
     terminal_status: terminalStatus,
     execution_success: terminalStatus === "SUCCESS",
+    context_mode: contextMode,
+    required_device_facts_complete: !incompleteRequiredDeviceFacts,
     completion_status: "completed",
     continuation_count: completion.continuationCount,
     reply: finalReply
