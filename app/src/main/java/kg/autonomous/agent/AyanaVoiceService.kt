@@ -28452,6 +28452,17 @@ val ok =
                     AyanaAcceptanceTestEngine.STATUS_FAIL
             }
 
+        val failedStepKeys =
+            mutableListOf<String>().also { keys ->
+                val results = report.optJSONArray("results") ?: JSONArray()
+                for (index in 0 until results.length()) {
+                    val item = results.optJSONObject(index) ?: continue
+                    if (!item.optBoolean("success", false)) {
+                        keys += item.optString("key", "step-$index")
+                    }
+                }
+            }
+
         return masterAcceptanceTestResult(
             id = "MASTER-DEVICE-001",
             title = "Real App Integration round-trip / AYANA restore",
@@ -28463,7 +28474,7 @@ val ok =
                 } else if (cancelled) {
                     "Real App Integration round-trip отменён пользователем."
                 } else {
-                    "Real App Integration round-trip не подтвердил все обязательные шаги."
+                    "Real App Integration round-trip не подтвердил все обязательные шаги; failed=${failedStepKeys.joinToString(",").ifBlank { "unknown" }}."
                 },
             evidenceScope = "live_external_app_roundtrip",
             durationMs =
@@ -28495,6 +28506,7 @@ val ok =
                         )
                     )
                     .put("cancelled", cancelled)
+                    .put("failed_step_keys", JSONArray(failedStepKeys))
         )
     }
 
@@ -28759,7 +28771,7 @@ val ok =
                         "$expectedPlanKey отменён пользователем."
 
                     else ->
-                        "$expectedPlanKey не прошёл один или несколько обязательных verified contracts."
+                        "$expectedPlanKey не прошёл verified contracts: stage=${report.optString("first_failure_stage", "unknown")}; reason=${report.optString("first_failure_reason", "unknown").take(280)}."
                 },
             evidenceScope = "live_multi_app_roundtrip",
             durationMs =
@@ -28846,6 +28858,8 @@ val ok =
                             false
                         )
                     )
+                    .put("first_failure_stage", report.optString("first_failure_stage"))
+                    .put("first_failure_reason", report.optString("first_failure_reason").take(500))
                     .put("cancelled", cancelled)
         )
     }
@@ -34697,7 +34711,7 @@ if (sessionOk) {
                 if (ok) {
                     "R10.27.3 development truth корректна: bounded GitHub write/commit, fixed APK build и verified development transaction с accept/rollback реализованы; direct APK delivery остаётся честно недоступным."
                 } else {
-                    "R10.27.3 development capability truth противоречива."
+                    "R10.27.3 development truth mismatch: self_test=$executorSelfTest; github=$githubTruthOk; apk_build=$apkBuildTruthOk; transaction=$developmentTruthOk; future_negative=$futureStagesStillNegative; scope=$scopeOk."
                 },
             evidenceScope = "github_actions_executor_contract_plus_runtime_truth",
             verified = ok,
