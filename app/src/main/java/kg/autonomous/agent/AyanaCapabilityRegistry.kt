@@ -2470,7 +2470,7 @@ class AyanaCapabilityRegistry(
     companion object {
 
         const val BUILD_LABEL =
-            "v12.65.0_r10_28_2_projects_data_scope"
+            "v12.68.8_r10_28_9_8_ready_closure"
 
         private const val PREFS_NAME =
             "ayana_capability_runtime_v11"
