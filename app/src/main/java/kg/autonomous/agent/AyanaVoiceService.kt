@@ -38618,7 +38618,7 @@ routed.forEach {
                     acceptanceAgentMessagePayload(
                         "подробно опиши солнечную систему"
                     ),
-                readTimeoutMs = 50000
+                readTimeoutMs = 80000
             )
 
         val code =
