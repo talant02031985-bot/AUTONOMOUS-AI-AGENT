@@ -1578,7 +1578,7 @@ class AyanaCapabilityRegistry(
             capabilities,
             "strict_terminal_verification",
             implemented = true,
-            available = accessibilityConnected,
+            available = true,
             deviceConfirmed = true,
             note = "fail-closed terminal verification retained"
         )
