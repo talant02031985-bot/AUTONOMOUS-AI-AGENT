@@ -1570,4 +1570,1044 @@ class AyanaCapabilityRegistry(
                             screenPrimaryContentState ==
                             "partial"
                         ),
-            dev
+            deviceConfirmed = false,
+            note = "Chrome and Samsung Settings previously exposed window identity while inner content was unavailable; v11.3 reports this explicitly"
+        )
+
+        capability(
+            capabilities,
+            "strict_terminal_verification",
+            implemented = true,
+            available = accessibilityConnected,
+            deviceConfirmed = true,
+            note = "fail-closed terminal verification retained"
+        )
+
+        capability(
+            capabilities,
+            "whole_goal_routing_guard",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "R10.28 whole-goal router keeps composite objectives intact and fails closed instead of reporting partial SUCCESS"
+        )
+
+        capability(
+            capabilities,
+            "artifact_whole_goal_orchestration",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "R10.28 artifact requests are routed as complete verified goals through generation, validation and publication"
+        )
+
+        capability(
+            capabilities,
+            "agent_core_timeout_recovery",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "bounded Agent Core retry/reconciliation path preserves false-SUCCESS protection after timeout"
+        )
+
+        capability(
+            capabilities,
+            "durable_goals",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "checkpoints, recovery, bounded replan and anti-cycle"
+        )
+
+        capability(
+            capabilities,
+            "memory_v2",
+            implemented = true,
+            available = memoryCount >= 0,
+            deviceConfirmed = true,
+            note = "local long-term memory"
+        )
+
+        capability(
+            capabilities,
+            "tasks_reminders_v2",
+            implemented = true,
+            available = reminderCount >= 0,
+            deviceConfirmed = true,
+            note = "local reminders/tasks"
+        )
+
+        capability(
+            capabilities,
+            "google_image_search",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "v11.3 direct Google Images route; requires device acceptance test"
+        )
+
+        capability(
+            capabilities,
+            "speed_test_launcher",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "legacy FAST.com launcher capability retained for compatibility; R10.27.5 production speed commands use native verified measurement instead of browser UI"
+        )
+
+        capability(
+            capabilities,
+            "internet_speed_measurement",
+            implemented = true,
+            available = true,
+            deviceConfirmed = prefs.getBoolean(
+                "capability_confirmed_internet_speed_measurement",
+                false
+            ),
+            note = "R10.27.5 native bounded active-network HTTPS measurement returns latency/download/upload from actual transferred bytes + monotonic time; device confirmation is persisted only after a verified runtime result"
+        )
+
+        capability(
+            capabilities,
+            "controlled_proactivity_v2",
+            implemented = true,
+            available = notificationPermission,
+            deviceConfirmed = prefs.getBoolean(
+                "capability_confirmed_controlled_proactivity_v2",
+                false
+            ),
+            note =
+                "R10.27.6 durable explicit-opt-in battery/power/network proactivity with edge-trigger, cooldown/no-replay and verified local notification delivery; no device-mutation authority; device confirmation persists only after a real verified proactive notification"
+        )
+
+        capability(
+            capabilities,
+            "projects_isolated_workspaces",
+            implemented = true,
+            available =
+                projectStoreSelfTest &&
+                    projectContextSelfTest &&
+                    projectDataScopeSelfTest,
+            deviceConfirmed = prefs.getBoolean(
+                "capability_confirmed_projects_isolated_workspaces",
+                false
+            ),
+            note =
+                "R10.28 named project workspaces with durable active_project_id, physically isolated Memory/History/Tasks/Durable Goals, CURRENT_PROJECT default scope and fail-closed cross-project access; device confirmation requires A/B isolation proof"
+        )
+
+        capability(
+            capabilities,
+            "image_upload_to_ayana",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed on target tablet: v11.6+ text-mode private-cache image attachment transport"
+        )
+
+        capability(
+            capabilities,
+            "video_upload_to_ayana",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed on target tablet: selected video is converted to bounded sampled visual frames"
+        )
+
+        capability(
+            capabilities,
+            "image_vision_analysis",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed on target tablet through dedicated Responses multimodal endpoint"
+        )
+
+        capability(
+            capabilities,
+            "video_analysis",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "sampled-frame visual analysis remains device-confirmed; R10.27.4 candidate can additionally fuse a bounded video-audio transcript when the selected video exposes a supported audio track"
+        )
+
+        capability(
+            capabilities,
+            "video_audio_analysis",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "R10.27.4 DEVICE-CONFIRMED: bounded private-cache audio staging + gpt-4o-mini-transcribe + sampled-frame fusion; true no-audio-track requests fail closed with audio_status=no_audio_track"
+        )
+
+        capability(
+            capabilities,
+            "document_understanding",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed on target tablet for PDF/DOCX; supported file input uses dedicated multimodal endpoint with 8 MB Android staging cap"
+        )
+
+        capability(
+            capabilities,
+            "artifact_generation",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed on target tablet for TXT/DOCX/PDF/XLSX/JPEG and graph-JPEG; local verify-before-publish to Downloads/AYANA"
+        )
+
+        capability(
+            capabilities,
+            "docx_style_preserving_transform",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed style-preserving DOCX translation: original OOXML package retained, validated Word text nodes replaced, output re-opened and verified"
+        )
+
+        capability(
+            capabilities,
+            "docx_translation",
+            implemented = true,
+            available = true,
+            deviceConfirmed = true,
+            note = "device-confirmed style-preserving DOCX translation; supported targets ru/en/ky/de/fr/es/tr with bounded validated batches"
+        )
+
+        capability(
+            capabilities,
+            "unified_execution_session",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "v12.0 Execution Kernel unifies cancellation/terminal/evidence contracts across long-running lanes; awaiting device test"
+        )
+
+        capability(
+            capabilities,
+            "multimodal_stop_during_analysis",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "v12.0 arms the same voice cancel-listener used by Agent Core before multimodal network execution; awaiting device confirmation"
+        )
+
+        capability(
+            capabilities,
+            "goal_compiler_execution_contract",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "Goal Compiler v2 emits executor, terminal, verification and bounded-replan policy metadata"
+        )
+
+        capability(
+            capabilities,
+            "settings_intent_attestation",
+            implemented = true,
+            available = accessibilityConnected,
+            deviceConfirmed = false,
+            note = "v12.0 fuses exact Settings intent target with fresh same-window semantic surface evidence; no app-specific aliases"
+        )
+
+        capability(
+            capabilities,
+            "app_detail_permissions_navigation",
+            implemented = true,
+            available = accessibilityConnected,
+            deviceConfirmed = false,
+            note = "Samsung App Info -> Permissions can be reached physically, but the combined terminal verifier still has a known window-list edge; do not advertise it as universally device-confirmed"
+        )
+
+        capability(
+            capabilities,
+            "local_acceptance_test_engine",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "v12.13 local QUICK_HEALTH / CAPABILITY_AUDIT / FULL_ACCEPTANCE engine; zero Agent Core turns; full mode includes reversible memory/reminder/volume/brightness and verified Settings restore; pending device acceptance"
+        )
+
+        capability(
+            capabilities,
+            "capability_truth_grounding",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "v12.12 local self-review is generated from Capability Registry/runtime facts instead of generic model assumptions; pending full device acceptance"
+        )
+
+        capability(
+            capabilities,
+            "agent_core_latency_classification",
+            implemented = true,
+            available = prefs.getLong(KEY_AGENT_CORE_PERF_TOTAL, -1L) >= 0L,
+            deviceConfirmed = false,
+            note = "v12.12 classifies measured prepare/upload/headers/body/parse phases and separates server/model wait from Android-side work"
+        )
+
+        capability(
+            capabilities,
+            "perception_owner_fusion",
+            implemented = true,
+            available = accessibilityConnected,
+            deviceConfirmed = false,
+            note = "v12.12 exposes effective foreground package so AYANA overlay ownership cannot be confused with a verified external foreground app; pending acceptance"
+        )
+
+        capability(
+            capabilities,
+            "autonomous_execution_loop",
+            implemented = true,
+            available = true,
+            deviceConfirmed = false,
+            note = "existing Planner/Durable Goals/checkpoints/bounded replan/terminal verification are treated as one controlled execution loop; full multi-step acceptance still required"
+        )
+
+        capability(
+            capabilities,
+            "development_agent_transaction",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "analysis/source generation exists, but authenticated project workspace + build/test/rollback transaction executor is not yet implemented on Android"
+        )
+
+        capability(
+            capabilities,
+            "github_repository_write",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "AYANA Android can prepare source/patch text, but no authenticated GitHub repository-write executor is implemented"
+        )
+
+        capability(
+            capabilities,
+            "github_commit_push",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "No current Android capability can create Git commits or push them to GitHub; source generation is not commit/push evidence"
+        )
+
+        capability(
+            capabilities,
+            "android_apk_build",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "The installed AYANA runtime does not run the Android Gradle/GitHub Actions APK build pipeline"
+        )
+
+        capability(
+            capabilities,
+            "direct_apk_delivery",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "AYANA cannot claim an APK exists until an external build pipeline produces a verified build artifact"
+        )
+
+        capability(
+            capabilities,
+            "external_account_actions",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "No general credentialed executor for arbitrary external-account write actions is implemented"
+        )
+
+        capability(
+            capabilities,
+            "external_mail_calendar_files",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "planned specialized executors with scoped permissions"
+        )
+
+        capability(
+            capabilities,
+            "offline_llm",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "not implemented"
+        )
+
+        capability(
+            capabilities,
+            "controlled_proactivity",
+            implemented = false,
+            available = false,
+            deviceConfirmed = false,
+            note = "explicit reminders exist; broad autonomous initiative is not implemented"
+        )
+
+        return JSONObject()
+            .put(
+                "success",
+                true
+            )
+            .put(
+                "build",
+                BUILD_LABEL
+            )
+            .put(
+                "android_sdk",
+                Build.VERSION.SDK_INT
+            )
+            .put(
+                "runtime",
+                runtime
+            )
+            .put(
+                "capabilities",
+                capabilities
+            )
+            .put(
+                "generated_at",
+                now
+            )
+    }
+
+    /**
+     * Critical truths intentionally appear FIRST. VoiceService truncates the
+     * combined intelligence context, so negative capability facts must never be
+     * the part that gets cut off.
+     */
+    fun compactContext(): String {
+
+        val snapshot =
+            snapshot()
+
+        val runtime =
+            snapshot
+                .optJSONObject(
+                    "runtime"
+                )
+                ?: JSONObject()
+
+        return buildString {
+
+            append(
+                "AYANA CAPABILITY TRUTH v2: "
+            )
+
+            append(
+                "github_repository_write=false; github_commit_push=false; android_apk_build=false; direct_apk_delivery=false; external_account_actions=false; development_agent_transaction=false; "
+            )
+
+            append(
+                "local_self_review=true; local_acceptance_test_engine=true; capability_truth_grounding=true; perception_owner_fusion=true; autonomous_execution_loop=true; "
+            )
+
+            append(
+                "Source/code/patch generation does NOT prove repository write, commit, push, APK build, signing, deployment, or delivery. "
+            )
+
+            append(
+                "settings_permissions_route_implemented=true; settings_permissions_device_confirmed=false; settings_permissions_available="
+            )
+            append(
+                runtime.optBoolean(
+                    "accessibility_connected",
+                    false
+                )
+            )
+            append(
+"; Samsung App Info->Permissions has a known terminal-verifier window-list edge, so describe it as implemented/limited rather than universally confirmed. "
+            )
+
+            append(
+                "notification_reading=true; notification_listener_access="
+            )
+            append(
+                runtime.optBoolean(
+                    "notification_listener_access",
+                    false
+                )
+            )
+            append(
+                "; notification_reading_never_equals_open_settings; exact_media_volume_set=true; exact_volume_success_requires_post_write_verification=true; bounded_voice_follow_up=true. "
+            )
+
+            append(
+                "image_upload=true; video_upload=true; image_vision=true; video_analysis=visual_sampled_frames_plus_optional_audio_transcript; video_audio_analysis=device_confirmed; "
+            )
+
+            append(
+                "document_understanding=true; artifact_generation=true; artifact_formats=txt,docx,pdf,xlsx,jpeg,graph_jpeg; docx_style_preserving_transform=true; docx_translation=true; docx_translation_targets=ru,en,ky,de,fr,es,tr; external_mail_calendar_files=false; offline_llm=false; controlled_proactivity_v2=true; unrestricted_broad_proactivity=false; projects_isolated_workspaces=true; cross_project_access_default=blocked; "
+            )
+
+            append(
+                "internet_speed_measurement=implemented; internet_speed_device_confirmed="
+            )
+            append(
+                prefs.getBoolean(
+                    "capability_confirmed_internet_speed_measurement",
+                    false
+                )
+            )
+            append(
+                "; controlled_proactivity_v2_device_confirmed="
+            )
+            append(
+                prefs.getBoolean(
+                    "capability_confirmed_controlled_proactivity_v2",
+                    false
+                )
+            )
+            append(
+                "; controlled_proactivity_v2_global_enabled="
+            )
+            append(
+                runtime.optBoolean(
+                    "controlled_proactivity_v2_global_enabled",
+                    false
+                )
+            )
+            append(
+                "; controlled_proactivity_v2_rules="
+            )
+            append(
+                runtime.optInt(
+                    "controlled_proactivity_v2_rule_count",
+                    0
+                )
+            )
+            append(
+                "; speed_test_launcher=true; google_image_search=true. "
+            )
+
+            append(
+                "Multimodal intake including R10.27.4 video-audio transcription is device-confirmed. R10.27.5 native internet speed measurement is implemented. R10.27.6 Controlled Proactivity 2.0 is implemented as explicit opt-in notification/confirmation-only rules with no device-mutation authority; advertise it as device-confirmed only after persisted verified notification evidence. Never inherit other generic ChatGPT abilities. "
+            )
+
+            append(
+                "Acceptance: last_mode="
+            )
+            append(
+                runtime.optString(
+                    "acceptance_last_mode"
+                )
+            )
+            append(
+                "; last_grade="
+            )
+            append(
+                runtime.optString(
+                    "acceptance_last_grade",
+                    "NOT_RUN"
+                )
+            )
+            append(
+                "; pass="
+            )
+            append(runtime.optInt("acceptance_last_passed", 0))
+            append(
+                "; fail="
+            )
+            append(runtime.optInt("acceptance_last_failed", 0))
+            append(
+                "; local_acceptance_network_turns=0. "
+            )
+
+            append(
+                "Screen: accessibility="
+            )
+
+            append(
+                runtime.optBoolean(
+                    "accessibility_connected",
+                    false
+                )
+            )
+
+            append(
+                "; current_package="
+            )
+
+            append(
+                runtime.optString(
+                    "screen_primary_package"
+                )
+            )
+
+            append(
+                "; current_content="
+            )
+
+            append(
+                runtime.optString(
+                    "screen_primary_content_state",
+                    "unknown"
+                )
+            )
+
+            append(
+                "; external_evidence_fresh="
+            )
+
+            append(
+                runtime.optBoolean(
+                    "external_screen_evidence_fresh",
+                    false
+                )
+            )
+
+            append(
+                "; external_package="
+            )
+
+            append(
+                runtime.optString(
+                    "external_screen_last_package"
+                )
+            )
+
+            append(
+                "; external_content="
+            )
+
+            append(
+                runtime.optString(
+                    "external_screen_last_content_state",
+                    "unknown"
+                )
+            )
+
+            append(
+                ". Runtime: apps="
+            )
+
+            append(
+                runtime.optInt(
+                    "launchable_app_count",
+                    -1
+                )
+            )
+
+            append(
+                "; agent_core_ok="
+            )
+
+            append(
+                runtime.optBoolean(
+                    "agent_core_last_ok",
+                    false
+                )
+            )
+
+            append(
+                "; agent_core_ms="
+            )
+
+            append(
+                runtime.optLong(
+                    "agent_core_last_latency_ms",
+                    -1L
+                )
+            )
+
+            append(
+                "; agent_core_prepare_ms="
+            )
+            append(
+                runtime.optLong(
+                    "agent_core_perf_prepare_ms",
+                    -1L
+                )
+            )
+            append(
+                "; agent_core_upload_ms="
+            )
+            append(
+                runtime.optLong(
+                    "agent_core_perf_upload_ms",
+                    -1L
+                )
+            )
+            append(
+                "; agent_core_headers_wait_ms="
+            )
+            append(
+                runtime.optLong(
+                    "agent_core_perf_headers_wait_ms",
+                    -1L
+                )
+            )
+            append(
+                "; agent_core_latency_class="
+            )
+            append(
+                runtime.optString(
+                    "agent_core_latency_class",
+                    "NO_DATA"
+                )
+            )
+            append(
+                "; agent_core_latency_bottleneck="
+            )
+            append(
+                runtime.optString(
+                    "agent_core_latency_bottleneck",
+                    "unknown"
+                )
+            )
+            append(
+                "; agent_core_body_read_ms="
+            )
+            append(
+                runtime.optLong(
+                    "agent_core_perf_body_read_ms",
+                    -1L
+                )
+            )
+            append(
+                "; agent_core_json_parse_ms="
+            )
+            append(
+                runtime.optLong(
+                    "agent_core_perf_json_parse_ms",
+                    -1L
+                )
+            )
+
+            append(
+                "; last_command_source="
+            )
+
+            append(
+                runtime.optString(
+                    "last_command_source"
+                )
+            )
+
+            append(
+                "; last_command_tts_expected="
+            )
+
+            append(
+                runtime.optBoolean(
+                    "last_command_tts_expected",
+                    false
+                )
+            )
+
+            append(
+                "; tts_last_ok="
+            )
+
+            append(
+                runtime.optBoolean(
+                    "tts_last_ok",
+                    false
+                )
+            )
+
+            append(
+                "; tts_first_byte_ms="
+            )
+
+            append(
+                runtime.optLong(
+                    "tts_first_byte_ms",
+                    -1L
+                )
+            )
+
+            append(
+                "; recoverable_goals="
+            )
+
+            append(
+                runtime.optInt(
+                    "recoverable_goal_count",
+                    0
+                )
+            )
+
+            append(
+                "; memory="
+            )
+
+            append(
+                runtime.optInt(
+                    "memory_count",
+                    0
+                )
+            )
+
+            append(
+                "; reminders="
+            )
+
+            append(
+                runtime.optInt(
+                    "reminder_count",
+                    0
+                )
+            )
+
+            append(
+                "; recent_errors="
+            )
+
+            append(
+                runtime.optInt(
+                    "recent_error_count",
+                    0
+                )
+            )
+
+            if (
+                runtime
+                    .optString(
+                        "last_error_command"
+                    )
+                    .isNotBlank()
+            ) {
+                append(
+                    "; last_error_command="
+                )
+
+                append(
+                    runtime
+                        .optString(
+                            "last_error_command"
+                        )
+                        .take(
+                            220
+                        )
+                )
+
+                append(
+                    "; last_error_result="
+                )
+
+                append(
+                    runtime
+                        .optString(
+                            "last_error_result"
+                        )
+                        .take(
+                            320
+                        )
+                )
+            }
+
+            append(
+                ". Implemented baseline: wake/Marin/STOP, App Resolver, Safety, Durable Goals, Planner, Memory, Tasks, Window Context and strict verification. "
+            )
+
+            append(
+                "Unimplemented means unavailable now, even if a generic model could theoretically do it."
+            )
+        }
+    }
+
+    private fun capability(
+        array: JSONArray,
+        id: String,
+        implemented: Boolean,
+        available: Boolean,
+        deviceConfirmed: Boolean,
+        note: String
+    ) {
+        val truthState =
+            when {
+                !implemented ->
+                    "UNIMPLEMENTED"
+
+                !available &&
+                    deviceConfirmed ->
+                    "DEVICE_CONFIRMED_UNAVAILABLE_NOW"
+
+                !available ->
+                    "IMPLEMENTED_UNAVAILABLE_NOW"
+
+                deviceConfirmed ->
+                    "DEVICE_CONFIRMED_AVAILABLE"
+
+                else ->
+                    "IMPLEMENTED_AVAILABLE_UNCONFIRMED"
+            }
+
+        array.put(
+            JSONObject()
+                .put(
+                    "id",
+                    id
+                )
+                .put(
+                    "implemented",
+                    implemented
+                )
+                .put(
+                    "available_now",
+                    available
+                )
+                .put(
+                    "device_confirmed",
+                    deviceConfirmed
+                )
+                .put(
+                    "truth_state",
+                    truthState
+                )
+                .put(
+                    "note",
+                    note
+                )
+        )
+    }
+
+    companion object {
+
+        const val BUILD_LABEL =
+            "v12.65.0_r10_28_2_projects_data_scope"
+
+        private const val PREFS_NAME =
+            "ayana_capability_runtime_v11"
+
+        private const val KEY_AGENT_CORE_OK =
+            "agent_core_ok"
+
+        private const val KEY_AGENT_CORE_AT =
+            "agent_core_at"
+
+        private const val KEY_AGENT_CORE_LATENCY =
+            "agent_core_latency"
+
+        private const val KEY_AGENT_CORE_ERROR =
+            "agent_core_error"
+
+        private const val KEY_AGENT_CORE_PERF_AT =
+            "agent_core_perf_at"
+
+        private const val KEY_AGENT_CORE_PERF_TOTAL =
+            "agent_core_perf_total"
+
+        private const val KEY_AGENT_CORE_PERF_PREPARE =
+            "agent_core_perf_prepare"
+
+        private const val KEY_AGENT_CORE_PERF_UPLOAD =
+            "agent_core_perf_upload"
+
+        private const val KEY_AGENT_CORE_PERF_HEADERS_WAIT =
+            "agent_core_perf_headers_wait"
+
+        private const val KEY_AGENT_CORE_PERF_BODY_READ =
+            "agent_core_perf_body_read"
+
+        private const val KEY_AGENT_CORE_PERF_JSON_PARSE =
+            "agent_core_perf_json_parse"
+
+        private const val KEY_AGENT_CORE_PERF_REQUEST_BYTES =
+            "agent_core_perf_request_bytes"
+
+        private const val KEY_AGENT_CORE_PERF_RESPONSE_BYTES =
+            "agent_core_perf_response_bytes"
+
+        private const val KEY_AGENT_CORE_PERF_HTTP_CODE =
+            "agent_core_perf_http_code"
+
+        private const val KEY_TTS_OK =
+            "tts_ok"
+
+        private const val KEY_TTS_AT =
+            "tts_at"
+
+        private const val KEY_TTS_FIRST_BYTE =
+            "tts_first_byte"
+
+        private const val KEY_TTS_ERROR =
+            "tts_error"
+
+        private const val KEY_STT_READY =
+            "stt_ready"
+
+        private const val KEY_STT_AT =
+            "stt_at"
+
+        private const val KEY_LAST_COMMAND_SOURCE =
+            "last_command_source"
+
+        private const val KEY_LAST_COMMAND_TTS_EXPECTED =
+            "last_command_tts_expected"
+
+        private const val KEY_LAST_COMMAND_AT =
+            "last_command_at"
+
+        private const val KEY_ACCEPTANCE_AT =
+            "acceptance_at"
+
+        private const val KEY_ACCEPTANCE_MODE =
+            "acceptance_mode"
+
+        private const val KEY_ACCEPTANCE_GRADE =
+            "acceptance_grade"
+
+        private const val KEY_ACCEPTANCE_PASSED =
+            "acceptance_passed"
+
+        private const val KEY_ACCEPTANCE_WARNINGS =
+            "acceptance_warnings"
+
+        private const val KEY_ACCEPTANCE_FAILED =
+            "acceptance_failed"
+
+        private const val KEY_ACCEPTANCE_BLOCKED =
+            "acceptance_blocked"
+
+        private const val KEY_ACCEPTANCE_UNSUPPORTED =
+            "acceptance_unsupported"
+
+        private const val KEY_ACCEPTANCE_NO_DATA =
+            "acceptance_no_data"
+
+        private const val KEY_ACCEPTANCE_DURATION_MS =
+            "acceptance_duration_ms"
+
+        private const val KEY_ACCEPTANCE_EXECUTION_SUCCESS =
+            "acceptance_execution_success"
+
+        private const val KEY_SCREEN_LAST_PACKAGE =
+            "screen_last_package"
+
+        private const val KEY_SCREEN_LAST_CONTENT_STATE =
+            "screen_last_content_state"
+
+        private const val KEY_SCREEN_LAST_READABLE_COUNT =
+            "screen_last_readable_count"
+
+        private const val KEY_SCREEN_LAST_DURATION_MS =
+            "screen_last_duration_ms"
+
+        private const val KEY_SCREEN_LAST_AT =
+            "screen_last_at"
+
+        private const val KEY_EXTERNAL_SCREEN_PACKAGE =
+            "external_screen_package"
+
+        private const val KEY_EXTERNAL_SCREEN_CONTENT_STATE =
+            "external_screen_content_state"
+
+        private const val KEY_EXTERNAL_SCREEN_READABLE_COUNT =
+            "external_screen_readable_count"
+
+        private const val KEY_EXTERNAL_SCREEN_DURATION_MS =
+            "external_screen_duration_ms"
+
+        private const val KEY_EXTERNAL_SCREEN_AT =
+            "external_screen_at"
+
+        private const val EXTERNAL_SCREEN_EVIDENCE_TTL_MS =
+            2L * 60L * 60L * 1000L
+    }
+}
