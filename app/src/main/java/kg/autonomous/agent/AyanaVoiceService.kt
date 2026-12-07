@@ -9957,25 +9957,6 @@ private fun extractGitHubClientIdConfiguration(
             result += AggregateMetric.ORIENTATION
         }
 
-        // R10.24 freshness rule for broad current-state artifacts. If the user asks for
-        // a file/presentation about the *current* tablet/device state without naming
-        // individual metrics, capture one fresh local snapshot instead of silently using
-        // historical Agent context as if it were current.
-        if (
-            result.isEmpty() &&
-            artifactGoal &&
-            (c.contains("текущ") || c.contains("сейчас")) &&
-            (c.contains("состояни") || c.contains("параметр") || c.contains("статус")) &&
-            (c.contains("планш") || c.contains("устройств"))
-        ) {
-            result += AggregateMetric.BATTERY
-            result += AggregateMetric.NETWORK
-            result += AggregateMetric.STORAGE
-            result += AggregateMetric.MEDIA_VOLUME
-            result += AggregateMetric.BRIGHTNESS
-            result += AggregateMetric.ORIENTATION
-        }
-
         return result
     }
 
