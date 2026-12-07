@@ -2365,6 +2365,9 @@ function isConversationalFollowUp(message = "") {
   const n = normalizeIntentText(message);
   if (!n) return false;
 
+  // A named subject followed by a definition question starts its own topic.
+  if (/^[\p{L}\p{N}-]+(?:\s+[\p{L}\p{N}-]+){0,5}\s+это\s+что(?:\s|$|[?.!,])/u.test(n)) return false;
+
   return /^(?:а\s+)?(?:подробнее|еще|дальше|почему|как именно|что именно|когда|где|кто|и что|а что|объясни подробнее)(?:\s|$|[?.!,])/.test(n)
     || /(?:^|\s)(?:это|этот|эта|эти|он|она|они|там|такой|такая|такие)(?:\s|$|[?.!,])/.test(n);
 }

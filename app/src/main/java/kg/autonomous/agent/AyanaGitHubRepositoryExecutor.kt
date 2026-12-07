@@ -1991,7 +1991,9 @@ class AyanaGitHubRepositoryExecutor(
             from = index + needle.length
         }
 
-        for (index in positions) {
+        for ((ordinal, index) in positions.withIndex()) {
+            val leftBound = positions.getOrNull(ordinal - 1)?.plus(needle.length) ?: 0
+            val rightBound = positions.getOrNull(ordinal + 1) ?: text.length
             var radius = MATCH_CONTEXT_INITIAL_RADIUS_CHARS
             var uniqueCandidate: String? = null
 
@@ -2001,10 +2003,10 @@ class AyanaGitHubRepositoryExecutor(
             ) {
                 val start =
                     (index - radius)
-                        .coerceAtLeast(0)
+                        .coerceAtLeast(leftBound)
                 val end =
                     (index + needle.length + radius)
-                        .coerceAtMost(text.length)
+                        .coerceAtMost(rightBound)
 
                 val candidate =
                     text.substring(

@@ -9705,22 +9705,9 @@ private fun extractGitHubClientIdConfiguration(
         // R10.27.3: GitHub write, fixed APK build and bounded development transaction are implemented and must reach
         // Agent Core + the two-phase github_apk_build executor. Only direct delivery /
         // download / installation remains unsupported in this checkpoint.
-        val apkDeliveryOrInstall =
-            (c.contains("apk") || c.contains("апк")) &&
-                (
-                    c.contains("дай мне apk") ||
-                        c.contains("дай мне апк") ||
-                        c.contains("передай apk") ||
-                        c.contains("передай апк") ||
-                        c.contains("отправь apk") ||
-                        c.contains("отправь апк") ||
-                        c.contains("скачай apk") ||
-                        c.contains("скачай апк") ||
-                        c.contains("установи apk") ||
-                        c.contains("установи апк") ||
-                        c.contains("установить apk") ||
-                        c.contains("установить апк")
-                    )
+        val apkDeliveryOrInstall = Regex(
+            """(?:^|[^\p{L}\p{N}_])(?:дай|дать|передай|передать|отправь|отправить|скачай|скачать|установи|установить)\s+(?:мне\s+)?(?:готовый\s+)?(?:apk|апк)(?![\p{L}\p{N}_])"""
+        ).containsMatchIn(c)
 
         if (!apkDeliveryOrInstall) {
             return null
@@ -9871,8 +9858,7 @@ private fun extractGitHubClientIdConfiguration(
     private fun extractRequestedAggregateMetrics(
         command: String
     ): Set<AggregateMetric> {
-        val artifactGoal =
-            requestsArtifactDeliverable(command)
+        if (requestsArtifactDeliverable(command)) return emptySet()
 
         val c =
             command
@@ -9927,18 +9913,12 @@ private fun extractGitHubClientIdConfiguration(
                 "закрой",
                 "сверни",
                 "удали",
-                "очисти"
-            ) +
-                if (artifactGoal) {
-                    emptyList()
-                } else {
-                    listOf(
-                        "создай",
-                        "создать",
-                        "сделай",
-                        "сделать"
-                    )
-                }
+                "очисти",
+                "создай",
+                "создать",
+                "сделай",
+                "сделать"
+            )
 
         if (stateChangingMarkers.any { c.contains(it) }) {
             return emptySet()
@@ -16986,6 +16966,11 @@ details =
             .put("action_dispatched", dispatched)
             .put("target_package", packageName)
             .put("observed_package", observed)
+            .put("reason", when {
+                verified -> ""
+                !dispatched -> "restore_dispatch_failed: ${dispatchError.take(160)}"
+                else -> "restore_foreground_mismatch: expected=$packageName, observed=${observed.ifBlank { "unknown" }}"
+            })
             .put("requested_page", pageKey)
             .put(
                 "dispatch_error",
@@ -28458,7 +28443,10 @@ val ok =
                 for (index in 0 until results.length()) {
                     val item = results.optJSONObject(index) ?: continue
                     if (!item.optBoolean("success", false)) {
-                        keys += item.optString("key", "step-$index")
+                        val key = item.optString("key", "step-$index")
+                        val action = item.optBoolean("action_verified")
+                        val restore = item.optJSONObject("restore")
+                        keys += "$key(action=$action, restore=${item.optBoolean("restore_verified")}, foreground=${restore?.optString("observed_package").orEmpty()})"
                     }
                 }
             }
@@ -76100,7 +76088,7 @@ state
             750L
 
         private const val APP_INTEGRATION_PROBE_RESTORE_TIMEOUT_MS =
-            2_400L
+            5_000L
 
         private const val RESULT_TRANSFER_OBSERVATION_TIMEOUT_MS =
             4_200L
