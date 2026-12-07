@@ -16917,20 +16917,21 @@ details =
                     ?: error.javaClass.simpleName
         }
 
-        val observed =
-            if (dispatched) {
-                waitForForegroundPackage(
-                    expectedPackage = packageName,
-                    timeoutMs = APP_INTEGRATION_PROBE_RESTORE_TIMEOUT_MS
-                )
-            } else {
-                currentForegroundPackage()
+        val deadline = SystemClock.elapsedRealtime() + APP_INTEGRATION_PROBE_RESTORE_TIMEOUT_MS
+        var focused = dispatched && MainActivity.isOwnAppSemanticBridgeActive()
+        while (dispatched && !focused && !cancelRequested && !shuttingDown &&
+            SystemClock.elapsedRealtime() < deadline) {
+            try {
+                Thread.sleep(LIFECYCLE_VERIFY_POLL_MS)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                break
             }
+            focused = MainActivity.isOwnAppSemanticBridgeActive()
+        }
 
-        val verified =
-            dispatched &&
-                observed ==
-                packageName
+        val verified = focused && !cancelRequested && !shuttingDown
+        val observed = if (focused) packageName else currentForegroundPackage()
 
         return JSONObject()
             .put("success", verified)
@@ -16944,6 +16945,7 @@ details =
                 }
             )
             .put("step_key", stepKey)
+            .put("main_activity_focus_verified", focused)
             .put("action_dispatched", dispatched)
             .put("target_package", packageName)
             .put("observed_package", observed)
@@ -28928,11 +28930,16 @@ val ok =
                         .trim()
                 }
 
-        val visual =
+        var visual =
             attemptVerifiedStructuredSemanticScreenRead(
                 expectedPackage = expectedPackage,
                 commandToken = commandToken
             )
+
+        if (visual.optBoolean("verified") && visual.optString("semantic_title").isBlank() &&
+            !isCommandCancelled(commandToken) && currentForegroundPackage() == expectedPackage) {
+            visual = attemptVerifiedStructuredSemanticScreenRead(expectedPackage, commandToken)
+        }
 
         val restore =
             restoreAyanaAfterAppIntegrationProbe(
@@ -29015,7 +29022,7 @@ val ok =
                 if (ok) {
                     "Package-bound screenshot извлёк structured content без заранее заданного маркера; screen text остался data-only."
                 } else {
-                    "R9.7 structured visual contract не подтверждён fail-closed."
+                    "R9.7 structured visual contract: title_match=${title.equals(R9_7_STRUCTURED_ACCEPTANCE_TITLE, ignoreCase = true)}, text_count=$textCount, visual_verified=${visual.optBoolean("verified")}, restore_verified=${restore.optBoolean("verified")}."
                 },
             evidenceScope = "live_package_bound_visual",
             durationMs =
